@@ -36,7 +36,9 @@ const cargandoHistorial = ref(false)
 const paginaActual = ref(1)
 const itemsPorPagina = ref(10)
 
-const obtenerFechaHoy = () => new Date().toISOString().split('T')[0]
+const obtenerFechaHoy = () => {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
+}
 const fechaFiltro = ref(obtenerFechaHoy())
 
 // Resetear a la página 1 cuando cambie el filtro de fecha
@@ -101,7 +103,11 @@ const formatearMoneda = (valor) => {
 const formatearFecha = (fechaStr) => {
   if (!fechaStr) return 'N/A'
   const fecha = new Date(fechaStr)
-  return fecha.toLocaleString('es-EC', { dateStyle: 'short', timeStyle: 'short' })
+  return fecha.toLocaleString('es-EC', {
+    timeZone: 'America/Guayaquil',
+    dateStyle: 'short',
+    timeStyle: 'short'
+  })
 }
 
 const productosSugeridos = computed(() => {
@@ -118,7 +124,10 @@ const historialFiltradoPorFecha = computed(() => {
   if (!fechaFiltro.value) return historialCompras.value
   return historialCompras.value.filter(c => {
     if (!c.fecha_transaccion) return false
-    return c.fecha_transaccion.split('T')[0] === fechaFiltro.value
+    const fechaLocal = new Date(c.fecha_transaccion).toLocaleDateString('en-CA', {
+      timeZone: 'America/Guayaquil'
+    })
+    return fechaLocal === fechaFiltro.value
   })
 })
 
