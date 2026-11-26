@@ -209,6 +209,39 @@ const crearNuevoProducto = async () => {
   }
 }
 
+// --- ELIMINAR PRODUCTO DEL CATÁLOGO ---
+const eliminarProducto = async (producto, event) => {
+  if (event) event.stopPropagation()
+
+  if (!confirm(`¿Estás seguro de eliminar "${producto.nombre}" del catálogo?`)) return
+
+  try {
+    cargando.value = true
+    errorMsg.value = ''
+
+    const res = await fetch(`https://ferreteria-back-end.onrender.com/api/productos/${producto.id}`, {
+      method: 'DELETE'
+    })
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      throw new Error(data.error || data.message || 'No se puede eliminar este producto porque ya tiene historial de compras o ventas.')
+    }
+
+    carritoCompra.value = carritoCompra.value.filter(item => item.id !== producto.id)
+    await obtenerProductos()
+
+    mensajeExito.value = `Producto "${producto.nombre}" eliminado del catálogo.`
+    setTimeout(() => { mensajeExito.value = '' }, 4000)
+  } catch (err) {
+    console.error(err)
+    errorMsg.value = err.message
+    setTimeout(() => { errorMsg.value = '' }, 5000)
+  } finally {
+    cargando.value = false
+  }
+}
+
 // --- PROCESAR COMPRA ---
 const procesarCompra = async () => {
   if (carritoCompra.value.length === 0) return
@@ -281,6 +314,7 @@ const anularCompra = async (id) => {
 const imprimirReporteDia = () => {
   window.print()
 }
+
 // --- CERRAR SESIÓN ---
 const handleLogout = () => {
   localStorage.removeItem('usuario_pos')
@@ -319,7 +353,7 @@ const handleLogout = () => {
         </nav>
       </div>
 
-       <!-- BOTÓN LOGOUT + VERSIÓN -->
+      <!-- BOTÓN LOGOUT + VERSIÓN -->
       <div class="space-y-4">
         <button 
           @click="handleLogout"
@@ -411,7 +445,16 @@ const handleLogout = () => {
                   <p class="font-semibold text-white text-sm">{{ p.nombre }}</p>
                   <p class="text-xs text-gray-400 font-mono">Stock actual: {{ p.stock_actual }}</p>
                 </div>
-                <span class="text-xs bg-yellow-500/10 text-yellow-400 px-2.5 py-1 rounded border border-yellow-500/20 font-semibold">+ Seleccionar</span>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs bg-yellow-500/10 text-yellow-400 px-2.5 py-1 rounded border border-yellow-500/20 font-semibold">+ Seleccionar</span>
+                  <button 
+                    @click="eliminarProducto(p, $event)"
+                    title="Eliminar producto"
+                    class="text-xs bg-red-500/10 hover:bg-red-500/20 text-red-400 px-2.5 py-1 rounded border border-red-500/20 font-semibold transition"
+                  >
+                    🗑️
+                  </button>
+                </div>
               </div>
             </div>
           </div>
