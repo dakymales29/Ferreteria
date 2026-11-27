@@ -35,6 +35,17 @@ const obtenerFechaHoy = () => {
 }
 const fechaFiltro = ref(obtenerFechaHoy())
 
+// Fecha formateada en zona horaria de Ecuador para el título del PDF
+const fechaTituloPdf = computed(() => {
+  if (!fechaFiltro.value) return ''
+  const [y, m, d] = fechaFiltro.value.split('-')
+  const fechaLocal = new Date(Number(y), Number(m) - 1, Number(d), 12, 0, 0)
+  return fechaLocal.toLocaleDateString('es-EC', {
+    timeZone: 'America/Guayaquil',
+    dateStyle: 'medium'
+  })
+})
+
 // Resetear a la página 1 cuando cambie el filtro de fecha
 watch(fechaFiltro, () => {
   paginaActual.value = 1
@@ -561,7 +572,7 @@ const handleLogout = () => {
         <!-- ENCABEZADO EXCLUSIVO PARA IMPRESIÓN PDF -->
         <div class="hidden print:block mb-6 text-center border-b border-gray-300 pb-4">
           <h1 class="text-2xl font-bold text-black">Ferretería Don Villa</h1>
-          <p class="text-sm text-gray-600">Reporte Diario de Ventas - Fecha: {{ fechaFiltro }}</p>
+          <p class="text-sm text-gray-600">Reporte Diario de Ventas - Fecha: {{ fechaTituloPdf }}</p>
         </div>
 
         <!-- TABLA -->
