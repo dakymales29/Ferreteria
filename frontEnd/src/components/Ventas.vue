@@ -112,7 +112,9 @@ const historialFiltradoPorFecha = computed(() => {
   
   return historialVentas.value.filter(v => {
     if (!v.fecha_transaccion) return false
-    const fechaVenta = v.fecha_transaccion.split('T')[0]
+    const fechaVenta = new Date(v.fecha_transaccion).toLocaleDateString('en-CA', {
+      timeZone: 'America/Guayaquil'
+    })
     return fechaVenta === fechaFiltro.value
   })
 })
@@ -143,6 +145,7 @@ const formatearFecha = (fechaStr) => {
   if (!fechaStr) return 'N/A'
   const fecha = new Date(fechaStr)
   return fecha.toLocaleString('es-EC', {
+    timeZone: 'America/Guayaquil',
     dateStyle: 'short',
     timeStyle: 'short'
   })
