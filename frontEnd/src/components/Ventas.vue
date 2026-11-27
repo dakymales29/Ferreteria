@@ -28,10 +28,9 @@ const cargandoHistorial = ref(false)
 const paginaActual = ref(1)
 const itemsPorPagina = ref(10)
 
-// Fecha actual en formato YYYY-MM-DD para el input type="date" por defecto
+// Fecha actual en YYYY-MM-DD según zona horaria de Ecuador
 const obtenerFechaHoy = () => {
-  const hoy = new Date()
-  return hoy.toISOString().split('T')[0]
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
 }
 const fechaFiltro = ref(obtenerFechaHoy())
 
