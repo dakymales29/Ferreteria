@@ -28,9 +28,26 @@ const cargandoHistorial = ref(false)
 const paginaActual = ref(1)
 const itemsPorPagina = ref(10)
 
+const fechaEnEc = (dateOrStr) => {
+  if (!dateOrStr) return ''
+  const fecha = dateOrStr instanceof Date ? dateOrStr : new Date(dateOrStr)
+  if (Number.isNaN(fecha.getTime())) return ''
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Guayaquil',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(fecha)
+
+  const anio = partes.find(p => p.type === 'year')?.value
+  const mes = partes.find(p => p.type === 'month')?.value
+  const dia = partes.find(p => p.type === 'day')?.value
+  return `${anio}-${mes}-${dia}`
+}
+
 // Fecha actual en YYYY-MM-DD según zona horaria de Ecuador
 const obtenerFechaHoy = () => {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' })
+  return fechaEnEc(new Date())
 }
 const fechaFiltro = ref(obtenerFechaHoy())
 
@@ -112,10 +129,7 @@ const historialFiltradoPorFecha = computed(() => {
   
   return historialVentas.value.filter(v => {
     if (!v.fecha_transaccion) return false
-    const fechaVenta = new Date(v.fecha_transaccion).toLocaleDateString('en-CA', {
-      timeZone: 'America/Guayaquil'
-    })
-    return fechaVenta === fechaFiltro.value
+    return fechaEnEc(v.fecha_transaccion) === fechaFiltro.value
   })
 })
 
